@@ -1,0 +1,30 @@
+name: Build xiaozhi music
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Get add_music.py
+        uses: actions/checkout@v4
+        with:
+          path: patch
+      - name: Get xiaozhi 2.6.0
+        uses: actions/checkout@v4
+        with:
+          repository: 78/xiaozhi-esp32
+          ref: v2.6.0
+          path: src
+      - name: Build
+        shell: bash
+        run: |
+          cd src
+          python ../patch/add_music.py
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py lcdwiki-es3c35p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi-music-es3c35p
+          path: src/build/merged-binary.bin
+          if-no-files-found: error
